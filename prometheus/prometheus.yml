@@ -1,0 +1,46 @@
+# Configuration Prometheus pour l'écosystème de monitoring
+global:
+  scrape_interval: 15s # Collecte des métriques toutes les 15 secondes
+  evaluation_interval: 15s # Évaluation des règles toutes les 15 secondes
+  external_labels:
+    monitor: 'uptime-monitoring-system'
+    environment: 'docker'
+
+# Configuration des alertes (optionnel)
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: []
+
+# Règles d'alerte (optionnel)
+rule_files:
+  # - "alerts.yml"
+
+# Configuration des cibles à scraper
+scrape_configs:
+  # Prometheus lui-même
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+        labels:
+          service: 'prometheus'
+          type: 'monitoring'
+
+  # Service de sonde (probe-service)
+  - job_name: 'probe-service'
+    scrape_interval: 10s
+    static_configs:
+      - targets: ['probe-service:3000']
+        labels:
+          service: 'probe-service'
+          type: 'monitoring'
+    metrics_path: '/metrics'
+
+  # cAdvisor pour les métriques des conteneurs
+  - job_name: 'cadvisor'
+    scrape_interval: 10s
+    static_configs:
+      - targets: ['cadvisor:8080']
+        labels:
+          service: 'cadvisor'
+          type: 'infrastructure'

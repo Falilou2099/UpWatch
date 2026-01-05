@@ -1,0 +1,34 @@
+# Règles d'alerte Prometheus (optionnel)
+groups:
+  - name: uptime_alerts
+    interval: 30s
+    rules:
+      # Alerte si une cible est down
+      - alert: TargetDown
+        expr: uptime_check_status == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Cible {{ $labels.target }} est DOWN"
+          description: "La cible {{ $labels.target }} est inaccessible depuis plus d'1 minute."
+
+      # Alerte si la latence est élevée
+      - alert: HighLatency
+        expr: uptime_check_duration_ms > 5000
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Latence élevée pour {{ $labels.target }}"
+          description: "La cible {{ $labels.target }} a une latence de {{ $value }}ms."
+
+      # Alerte si un service est down
+      - alert: ServiceDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Service {{ $labels.job }} est DOWN"
+          description: "Le service {{ $labels.job }} ne répond plus depuis plus d'1 minute."

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>URL Monitoring Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div>
+                <h1>URL Monitoring</h1>
+                <p class="subtitle">Surveillez jusqu'à 10 URLs en temps réel</p>
+            </div>
+            <button class="btn-add" id="btnAddUrl">+ Ajouter une URL</button>
+        </header>
+
+        <div class="stats-bar">
+            <div class="stat-item">
+                <span class="stat-label">Total URLs</span>
+                <span class="stat-value" id="totalUrls">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Actives</span>
+                <span class="stat-value" id="activeUrls">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Slots Disponibles</span>
+                <span class="stat-value" id="remainingUrls">10</span>
+            </div>
+        </div>
+
+        <!-- Modal d'ajout/édition d'URL -->
+        <div class="modal" id="urlModal">
+            <div class="modal-content">
+                <span class="close">&times;</span>
+                <h2 id="modalTitle">Ajouter une URL</h2>
+                <form id="urlForm">
+                    <div class="form-group">
+                        <label for="urlName">Nom</label>
+                        <input type="text" id="urlName" placeholder="Ex: Mon Site Web" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="urlAddress">URL</label>
+                        <input type="url" id="urlAddress" placeholder="https://example.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="urlActive" checked>
+                            Activer la surveillance
+                        </label>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn-primary">Enregistrer</button>
+                        <button type="button" class="btn-secondary" id="btnCancel">Annuler</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Modal de détails d'URL -->
+        <div class="modal" id="detailsModal">
+            <div class="modal-content modal-large">
+                <span class="close" id="closeDetails">&times;</span>
+                <h2 id="detailsTitle">Détails de l'URL</h2>
+                <div id="detailsContent">
+                    <!-- Contenu dynamique -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Grille des URLs (10 cards) -->
+        <div class="urls-grid" id="urlsGrid">
+            <!-- Les cards seront générées dynamiquement -->
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
