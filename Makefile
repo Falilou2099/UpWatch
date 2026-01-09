@@ -2,8 +2,8 @@
 .PHONY: help build up down restart logs ps clean test health
 
 # Variables
-COMPOSE := docker-compose
-SERVICES := probe-service alert-service target-app prometheus grafana cadvisor mailhog
+COMPOSE := docker compose
+SERVICES := probe-service alert-service api-service frontend prometheus grafana cadvisor mailhog
 
 help: ## Affiche l'aide
 	@echo "📊 Écosystème de Monitoring Distribué - Commandes disponibles:"
@@ -41,8 +41,11 @@ logs-probe: ## Afficher les logs de la sonde
 logs-alert: ## Afficher les logs du service d'alerte
 	$(COMPOSE) logs -f alert-service
 
-logs-target: ## Afficher les logs de l'application cible
-	$(COMPOSE) logs -f target-app
+logs-api: ## Afficher les logs de l'API service
+	$(COMPOSE) logs -f api-service
+
+logs-frontend: ## Afficher les logs du frontend
+	$(COMPOSE) logs -f frontend
 
 ps: ## Afficher l'état des services
 	@echo "📋 État des services:"
@@ -57,8 +60,11 @@ health: ## Vérifier la santé de tous les services
 	@echo "🚨 Alert Service:"
 	@curl -s http://localhost:4000/health | jq '.' || echo "❌ Service non accessible"
 	@echo ""
-	@echo "🎯 Target App:"
-	@curl -s http://localhost:8080/actuator/health | jq '.' || echo "❌ Service non accessible"
+	@echo "📡 API Service:"
+	@curl -s http://localhost:5000/health | jq '.' || echo "❌ Service non accessible"
+	@echo ""
+	@echo "🌐 Frontend:"
+	@curl -s http://localhost:8080 > /dev/null && echo "✅ Service accessible" || echo "❌ Service non accessible"
 	@echo ""
 	@echo "📈 Prometheus:"
 	@curl -s http://localhost:9090/-/healthy || echo "❌ Service non accessible"
@@ -77,14 +83,14 @@ test: ## Exécuter les tests fonctionnels
 	@curl -s http://localhost:4000/stats | jq '.'
 	@echo ""
 
-simulate-down: ## Simuler une panne (arrêter target-app)
+simulate-down: ## Simuler une panne (arrêter une URL surveillée)
 	@echo "💥 Simulation d'une panne..."
-	$(COMPOSE) stop target-app
-	@echo "⏳ Attendre 1 minute puis vérifier Mailhog: http://localhost:8025"
+	@echo "Arrêtez manuellement un service surveillé ou ajoutez une URL invalide"
+	@echo "⏳ Vérifier Mailhog: http://localhost:8025"
 
 simulate-up: ## Restaurer après simulation de panne
 	@echo "✅ Restauration du service..."
-	$(COMPOSE) start target-app
+	@echo "Réactivez le service ou corrigez l'URL"
 
 clean: ## Nettoyer complètement (supprime volumes et images)
 	@echo "🧹 Nettoyage complet..."
@@ -106,11 +112,12 @@ rebuild: ## Rebuild et redémarrer tous les services
 urls: ## Afficher les URLs d'accès
 	@echo "🌐 URLs d'accès aux services:"
 	@echo ""
-	@echo "  📊 Probe Service:      http://localhost:3000"
+	@echo "  🌐 Frontend:           http://localhost:8080"
+	@echo "  📡 API Service:        http://localhost:5000"
+	@echo "  🔍 Probe Service:      http://localhost:3000"
 	@echo "  🚨 Alert Service:      http://localhost:4000"
-	@echo "  🎯 Target App:         http://localhost:8080"
 	@echo "  📈 Prometheus:         http://localhost:9090"
-	@echo "  📉 Grafana:            http://localhost:3001 (admin/admin)"
+	@echo "  📊 Grafana:            http://localhost:3001 (admin/admin)"
 	@echo "  📧 Mailhog:            http://localhost:8025"
 	@echo "  🐳 cAdvisor:           http://localhost:8081"
 	@echo ""

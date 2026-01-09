@@ -97,9 +97,15 @@ async function checkTarget(target) {
     });
     
     statusCode = response.status;
+
+    
     
     if (response.status >= 200 && response.status < 400) {
       status = 'up';
+    }else if (response.status >= 400 && response.status < 503) {
+      status = 'warning';
+    }else {
+      status = 'down';
     }
   } catch (err) {
     error = err.message;
