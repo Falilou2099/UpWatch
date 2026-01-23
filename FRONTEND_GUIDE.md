@@ -1,20 +1,46 @@
-# 🎨 Guide du Frontend - Gestion des URLs
+# 🎨 Guide du Frontend - Dashboard Next.js
+
+> **Version** : Next.js 15 + React 18 + TypeScript  
+> **Port** : 8080 (externe) / 3000 (interne)  
+> **Build** : Docker multi-stage avec Node.js 20
 
 ## 📋 Vue d'Ensemble
 
-Le nouveau système remplace l'application témoin Java par une interface web interactive permettant de gérer jusqu'à **10 URLs** à surveiller en temps réel.
+Dashboard moderne développé avec **Next.js 15**, **React 18**, **TypeScript** et **Tailwind CSS**. Interface complète de monitoring permettant de gérer jusqu'à **10 URLs** à surveiller en temps réel avec visualisation avancée des métriques.
 
-## 🏗️ Architecture
+## 🏗️ Architecture Technique
 
+### Stack Technologique
+- **Framework** : Next.js 15 (App Router)
+- **UI** : React 18 + TypeScript
+- **Styling** : Tailwind CSS + shadcn/ui
+- **Charts** : Recharts
+- **Icons** : Lucide React
+- **Build** : Docker multi-stage avec Node.js 20
+
+### Structure des Pages
+```
+frontend/app/(dashboard)/
+├── page.tsx              # Dashboard principal (liste des monitors)
+├── monitors/
+│   ├── page.tsx         # Page de gestion des monitors
+│   └── [id]/
+│       └── page.tsx     # Vue détaillée d'un monitor
+└── alerts/
+    └── page.tsx         # Page des alertes en temps réel
+```
+
+### Flux de Données
 ```
 ┌─────────────────────────────────────────────────────────┐
-│                    NOUVELLE ARCHITECTURE                 │
+│                    FRONTEND ARCHITECTURE                 │
 ├─────────────────────────────────────────────────────────┤
 │                                                          │
-│  Frontend (Nginx)  ──────► API Service (Node.js)       │
-│  http://localhost:8080     http://localhost:5000        │
+│  Frontend (Next.js)  ──────► API Service (Node.js)     │
+│  http://localhost:8080      http://localhost:5000       │
 │         │                           │                    │
-│         │                           │                    │
+│         │ Fetch monitors            │                    │
+│         │ Fetch status              │                    │
 │         └──────► Probe Service ◄────┘                   │
 │                  http://localhost:3000                   │
 │                           │                              │
@@ -33,14 +59,16 @@ Une fois le système démarré :
 
 ## ✨ Fonctionnalités
 
-### 1. Dashboard Principal
+### 1. Dashboard Principal (`/`)
 
-- **10 cards** affichées en grille
-- Chaque card représente un slot d'URL (utilisé ou vide)
-- Statistiques en temps réel :
-  - Total d'URLs configurées
-  - URLs actives
-  - Slots disponibles
+- **Vue d'ensemble** des monitors configurés
+- **Cards cliquables** pour accéder aux détails
+- **Statistiques en temps réel** :
+  - Total de monitors
+  - Services online/offline
+  - Uptime moyen
+- **Actions rapides** : Ajouter, éditer, supprimer des monitors
+- **Auto-refresh** toutes les 10 secondes
 
 ### 2. Gestion des URLs
 
@@ -63,215 +91,295 @@ Une fois le système démarré :
 #### 🗑️ Supprimer une URL
 - Cliquer sur le bouton "🗑️" et confirmer la suppression
 
-### 3. Détails d'une URL
+### 3. Vue Détaillée d'un Monitor (`/monitors/[id]`)
 
-Cliquer sur une card pour voir :
-- **Statut actuel** : UP ✅ / DOWN ❌ / N/A ❓
-- **URL complète**
-- **État de surveillance** : Active ou en pause
-- **Date de création**
-- **Date de dernière modification**
+Page dédiée pour chaque monitor avec :
+- **Métriques principales** :
+  - Uptime (pourcentage)
+  - Response Time (millisecondes)
+  - Check Interval
+  - Date de création
+- **Graphiques temps réel** :
+  - Response Time (24h) - Graphique en aire
+  - Uptime History (30 jours) - Visualisation de disponibilité
+- **Événements récents** : Historique des checks et alertes
+- **Actions** : Visiter le site, retour à la liste
+- **Auto-refresh** toutes les 10 secondes
 
-### 4. Indicateurs de Statut
+### 4. Page Alerts (`/alerts`)
 
-Chaque card affiche un badge de statut :
-- 🟢 **UP** (vert) : L'URL répond correctement
-- 🔴 **DOWN** (rouge) : L'URL est inaccessible
-- ⚪ **N/A** (gris) : Pas encore vérifié
+Système d'alertes intelligent :
+- **Détection automatique** des services down
+- **Alertes de performance** pour les réponses lentes (>1000ms)
+- **Métriques d'alertes** :
+  - Services Down
+  - Slow Response
+  - Unacknowledged
+  - Acknowledged
+- **Détails complets** :
+  - Nom du monitor (cliquable)
+  - Type d'alerte (Down / Slow Response)
+  - Message descriptif
+  - URL complète (cliquable)
+  - Temps écoulé
+- **Actions** : Acknowledge, Dismiss
+- **Filtres** : Par type d'alerte
+- **Recherche** : Par nom, message ou URL
+- **Auto-refresh** toutes les 10 secondes
+
+### 5. Indicateurs de Statut
+
+Chaque monitor affiche un badge de statut :
+- 🟢 **ONLINE** (vert) : L'URL répond correctement
+- 🔴 **OFFLINE** (rouge) : L'URL est inaccessible
+- 🟡 **PAUSED** (jaune) : Surveillance en pause
 
 ## 🔄 Rafraîchissement Automatique
 
-Le dashboard se met à jour automatiquement toutes les **10 secondes** :
-- Statut des URLs
-- Statistiques
-- Métriques de surveillance
+Toutes les pages se mettent à jour automatiquement toutes les **10 secondes** :
+- Statut des monitors
+- Métriques de performance
+- Alertes actives
+- Graphiques temps réel
 
-## 📊 API Backend
+## 🎨 Design System
 
-### Endpoints Disponibles
+### Composants UI (shadcn/ui)
+- **Cards** : Conteneurs pour les monitors
+- **Badges** : Indicateurs de statut
+- **Buttons** : Actions utilisateur
+- **Dialogs** : Modals pour formulaires
+- **Select** : Dropdowns de filtrage
+- **Input** : Champs de saisie
+- **Switch** : Toggle pour préférences
 
-#### GET `/api/urls`
-Récupère toutes les URLs configurées
+### Thème
+- **Mode sombre** par défaut
+- **Palette de couleurs** :
+  - Success : #22c55e (vert)
+  - Destructive : #ef4444 (rouge)
+  - Warning : #eab308 (jaune)
+  - Info : #3b82f6 (bleu)
+  - Primary : #8b5cf6 (violet)
+- **Typographie** : Inter (système de polices moderne)
 
-```bash
-curl http://localhost:5000/api/urls
+## 📊 Intégration API
+
+### API Service (Port 5000)
+
+#### GET `/api/monitors`
+Récupère tous les monitors avec leur statut
+
+```typescript
+interface Monitor {
+  id: string
+  name: string
+  url: string
+  status: 'online' | 'offline' | 'paused'
+  responseTime: number
+  uptime: number
+  lastCheck: Date
+  checkInterval: number
+  createdAt: Date
+}
 ```
 
-#### POST `/api/urls`
-Crée une nouvelle URL
+#### POST `/api/monitors`
+Crée un nouveau monitor
 
-```bash
-curl -X POST http://localhost:5000/api/urls \
-  -H "Content-Type: application/json" \
-  -d '{
-    "name": "Google",
-    "url": "https://www.google.com",
-    "active": true
-  }'
-```
+#### PUT `/api/monitors/:id`
+Met à jour un monitor existant
 
-#### PUT `/api/urls/:id`
-Met à jour une URL existante
+#### DELETE `/api/monitors/:id`
+Supprime un monitor
 
-```bash
-curl -X PUT http://localhost:5000/api/urls/1 \
-  -H "Content-Type: application/json" \
-  -d '{
-    "name": "Google FR",
-    "active": false
-  }'
-```
+### Probe Service (Port 3000)
 
-#### DELETE `/api/urls/:id`
-Supprime une URL
+#### GET `/targets`
+Récupère l'état des cibles surveillées
 
-```bash
-curl -X DELETE http://localhost:5000/api/urls/1
-```
-
-#### GET `/api/stats`
-Récupère les statistiques
-
-```bash
-curl http://localhost:5000/api/stats
-```
+#### GET `/metrics`
+Expose les métriques Prometheus
 
 ## 💾 Persistance des Données
 
-Les URLs sont stockées dans un fichier JSON :
+Les monitors sont stockés dans :
 ```
 api-service/data/urls.json
 ```
 
-Ce fichier est persisté via un volume Docker, donc les données survivent aux redémarrages.
+Persisté via volume Docker pour survivre aux redémarrages.
 
-## 🎨 Design
+## 🚀 Build et Déploiement
 
-- **Interface moderne** avec dégradé violet
-- **Cards interactives** avec effets hover
-- **Responsive** : fonctionne sur mobile et desktop
-- **Animations fluides** pour une meilleure UX
-- **Modals élégantes** pour les formulaires
+### Dockerfile Multi-stage
 
-## 🔧 Configuration
+```dockerfile
+# Stage 1: Dependencies
+FROM node:20-alpine AS deps
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
 
-### Modifier les URLs par défaut
+# Stage 2: Builder
+FROM node:20-alpine AS builder
+WORKDIR /app
+COPY --from=deps /app/node_modules ./node_modules
+COPY . .
+RUN npm run build
 
-Éditer `api-service/src/index.js` :
-
-```javascript
-const defaultData = {
-  urls: [
-    { id: 1, name: 'Mon Site', url: 'https://monsite.com', active: true, createdAt: new Date().toISOString() }
-  ]
-};
+# Stage 3: Runner
+FROM node:20-alpine AS runner
+WORKDIR /app
+ENV NODE_ENV=production
+COPY --from=builder /app/.next/standalone ./
+COPY --from=builder /app/.next/static ./.next/static
+COPY --from=builder /app/public ./public
+EXPOSE 3000
+CMD ["node", "server.js"]
 ```
 
-### Changer l'intervalle de rafraîchissement
-
-Éditer `frontend/app.js` :
+### Configuration Next.js
 
 ```javascript
-// Rafraîchir toutes les 10 secondes (10000 ms)
-setInterval(() => {
-    loadUrls();
-    loadStats();
-    loadProbeStatus();
-}, 10000); // Modifier cette valeur
-```
-
-### Modifier la limite d'URLs
-
-Éditer `api-service/src/index.js` :
-
-```javascript
-// Vérifier la limite de 10 URLs
-if (data.urls.length >= 10) { // Changer 10 par la nouvelle limite
-  return res.status(400).json({ error: 'Limite de 10 URLs atteinte' });
+// next.config.mjs
+export default {
+  output: 'standalone',
+  reactStrictMode: true,
+  experimental: {
+    optimizeCss: true,
+  },
 }
+```
+
+## 🔧 Configuration et Personnalisation
+
+### Modifier l'intervalle de rafraîchissement
+
+Dans les composants pages, modifier le `useEffect` :
+
+```typescript
+useEffect(() => {
+  loadData()
+  const interval = setInterval(loadData, 10000) // 10 secondes
+  return () => clearInterval(interval)
+}, [])
+```
+
+### Personnaliser les couleurs
+
+Éditer `frontend/app/globals.css` :
+
+```css
+:root {
+  --success: 142 71% 45%;      /* Vert */
+  --destructive: 0 84% 60%;    /* Rouge */
+  --warning: 48 96% 53%;       /* Jaune */
+  --primary: 262 83% 58%;      /* Violet */
+}
+```
+
+### Ajouter de nouveaux composants
+
+```bash
+# Utiliser shadcn/ui CLI
+npx shadcn-ui@latest add [component-name]
 ```
 
 ## 🐛 Dépannage
 
 ### Le dashboard ne charge pas
 ```bash
-# Vérifier que le frontend est démarré
+# Vérifier le conteneur
 docker compose ps frontend
 
-# Voir les logs
+# Voir les logs de build
 docker compose logs frontend
+
+# Rebuild si nécessaire
+docker compose build --no-cache frontend
 ```
 
-### Les URLs ne s'affichent pas
+### Erreurs TypeScript
+```bash
+# Les erreurs TypeScript dans l'IDE sont normales
+# si les dépendances ne sont pas installées localement
+
+# Installer les dépendances (optionnel)
+cd frontend
+npm install
+```
+
+### Les données ne se chargent pas
 ```bash
 # Vérifier l'API service
 docker compose logs api-service
 
-# Tester l'API manuellement
-curl http://localhost:5000/api/urls
-```
+# Tester l'API
+curl http://localhost:5000/api/monitors
 
-### Le statut reste "N/A"
-```bash
 # Vérifier le probe service
-docker compose logs probe-service
-
-# Vérifier qu'il récupère les URLs
 curl http://localhost:3000/targets
 ```
 
-## 🎯 Exemples d'Utilisation
+### Page blanche ou erreur 500
+```bash
+# Vérifier les logs Next.js
+docker compose logs -f frontend
 
-### Surveiller des services internes
-```json
-{
-  "name": "API Interne",
-  "url": "http://mon-api:3000/health",
-  "active": true
-}
+# Vérifier la configuration
+cat frontend/next.config.mjs
 ```
 
-### Surveiller des sites publics
-```json
-{
-  "name": "Site Production",
-  "url": "https://www.monsite.com",
-  "active": true
-}
-```
+## 🎯 Navigation
 
-### Surveiller des APIs externes
-```json
-{
-  "name": "API GitHub",
-  "url": "https://api.github.com/status",
-  "active": true
-}
-```
+### Routes Disponibles
 
-## 📱 Raccourcis Clavier
+- `/` - Dashboard principal (liste des monitors)
+- `/monitors` - Page de gestion des monitors
+- `/monitors/[id]` - Vue détaillée d'un monitor
+- `/alerts` - Page des alertes en temps réel
 
-- **Échap** : Fermer les modals
-- **Clic sur card vide** : Ajouter une URL
-- **Clic sur card remplie** : Voir les détails
+### Interactions
+
+- **Clic sur card** → Vue détaillée du monitor
+- **Bouton "Add Monitor"** → Modal d'ajout
+- **Bouton "Edit"** → Modal d'édition
+- **Bouton "Delete"** → Confirmation de suppression
+- **Lien dans alerte** → Navigation vers le monitor concerné
 
 ## 🔐 Sécurité
 
-- Validation des URLs côté backend
-- Limite de 10 URLs maximum
-- Sanitization des entrées utilisateur
-- CORS configuré pour l'API
+- **Validation TypeScript** : Types stricts pour toutes les données
+- **Sanitization** : Entrées utilisateur nettoyées
+- **CORS** : Configuré pour l'API backend
+- **CSP** : Content Security Policy activée
+- **No inline scripts** : Pas de scripts inline dangereux
 
-## 📈 Prochaines Améliorations
+## 📈 Fonctionnalités Implémentées
 
-- [ ] Historique des pannes par URL
-- [ ] Graphiques de latence
-- [ ] Export des données en CSV
-- [ ] Notifications push
-- [ ] Authentification utilisateur
-- [ ] Groupes d'URLs
-- [ ] Alertes personnalisées par URL
+- ✅ Dashboard moderne avec Next.js 15
+- ✅ Gestion CRUD complète des monitors
+- ✅ Vue détaillée par monitor avec graphiques
+- ✅ Page Alerts avec détection automatique
+- ✅ Auto-refresh temps réel (10s)
+- ✅ Design responsive et moderne
+- ✅ TypeScript pour la sécurité des types
+- ✅ Composants réutilisables (shadcn/ui)
+- ✅ Graphiques interactifs (Recharts)
+- ✅ Navigation fluide entre les pages
+
+## 🚀 Évolutions Possibles
+
+- [ ] Authentification utilisateur (OAuth)
+- [ ] Mode clair/sombre switchable
+- [ ] Export des données en CSV/JSON
+- [ ] Notifications push navigateur
+- [ ] Groupes de monitors
+- [ ] Alertes personnalisées par monitor
+- [ ] Historique détaillé des pannes
+- [ ] Comparaison de performance entre monitors
 
 ---
 
-**Besoin d'aide ?** Consultez `README.md` ou `TROUBLESHOOTING.md`
+**Documentation complète** : `README.md` | `ARCHITECTURE.md` | `TROUBLESHOOTING.md`

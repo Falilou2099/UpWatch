@@ -15,10 +15,15 @@ L'enjeu de ce projet est de démontrer une expertise sur le cycle de vie DevOps 
 
 ## 🏗️ Architecture du Système
 
-L'écosystème est composé de **7 microservices interdépendants** :
+L'écosystème est composé de **8 microservices interdépendants** :
 
-### 1. 🌐 Frontend (Nginx + Vanilla JS)
-Interface web moderne permettant de gérer jusqu'à 10 URLs à surveiller. Design épuré avec gestion CRUD complète.
+### 1. 🎨 Frontend (Next.js 15 + React + TypeScript)
+Dashboard moderne et interactif avec :
+- Interface de gestion des URLs surveillées (CRUD complet)
+- Vue détaillée par monitor avec graphiques temps réel
+- Page Alerts avec détection automatique des services down
+- Design moderne avec Tailwind CSS et shadcn/ui
+- Auto-refresh toutes les 10 secondes
 
 ### 2. 🔌 API Service (Node.js/Express)
 Service REST gérant la persistance des URLs configurées. Validation et limite de 10 URLs maximum.
@@ -35,7 +40,10 @@ Collecteur de métriques centralisant les données de performance de tous les se
 ### 6. 📊 Grafana
 Interface de visualisation pour le pilotage et l'analyse de l'Uptime avec dashboards pré-configurés.
 
-### 7. 📧 Mailhog
+### 7. 🖥️ cAdvisor
+Collecte des métriques des conteneurs Docker (CPU, mémoire, réseau).
+
+### 8. 📧 Mailhog
 Serveur SMTP de test interceptant les emails pour valider la chaîne d'alerte en environnement isolé.
 
 ## 🔄 Flux de Communication
@@ -119,10 +127,13 @@ docker-compose ps
 
 | Service | URL | Description |
 |---------|-----|-------------|
-| **Sonde** | http://localhost:3000 | API de monitoring |
-| **Application Cible** | http://localhost:8080 | Service Java surveillé |
+| **Frontend Dashboard** | http://localhost:8080 | Interface web principale (Next.js) |
+| **API Service** | http://localhost:5000 | API REST de gestion des URLs |
+| **Probe Service** | http://localhost:3000 | API de monitoring |
+| **Alert Service** | http://localhost:4000 | Service d'alertes |
 | **Prometheus** | http://localhost:9090 | Collecteur de métriques |
 | **Grafana** | http://localhost:3001 | Dashboard (admin/admin) |
+| **cAdvisor** | http://localhost:8081 | Métriques conteneurs |
 | **Mailhog** | http://localhost:8025 | Interface email |
 
 ## 📊 Métriques Exposées
@@ -158,29 +169,44 @@ open http://localhost:8025
 ## 📁 Structure du Projet
 
 ```
-B3_IN_Docker_02/
-├── probe-service/          # Sonde de monitoring (Node.js)
+B3_IN_Docker_Projet/
+├── frontend/               # Dashboard Next.js (TypeScript + React)
+│   ├── app/
+│   │   ├── (dashboard)/   # Pages du dashboard
+│   │   │   ├── page.tsx   # Page principale
+│   │   │   ├── monitors/  # Gestion des monitors
+│   │   │   │   └── [id]/  # Vue détaillée par monitor
+│   │   │   └── alerts/    # Page des alertes
+│   │   ├── layout.tsx
+│   │   └── globals.css
+│   ├── components/        # Composants React réutilisables
+│   ├── lib/              # Utilitaires et types TypeScript
+│   ├── Dockerfile
+│   └── package.json
+├── api-service/           # API REST de gestion (Node.js)
+│   ├── Dockerfile
+│   ├── package.json
+│   ├── data/             # Persistance des URLs
+│   └── src/
+│       └── index.js
+├── probe-service/         # Sonde de monitoring (Node.js)
 │   ├── Dockerfile
 │   ├── package.json
 │   └── src/
 │       └── index.js
-├── alert-service/          # Service d'alerte (Node.js)
+├── alert-service/         # Service d'alerte (Node.js)
 │   ├── Dockerfile
 │   ├── package.json
 │   └── src/
 │       └── index.js
-├── target-app/             # Application cible (Java/Spring Boot)
-│   ├── Dockerfile
-│   ├── pom.xml
-│   └── src/
-│       └── main/
-│           └── java/
-├── prometheus/             # Configuration Prometheus
-│   └── prometheus.yml
-├── grafana/                # Configuration Grafana
-│   ├── provisioning/
-│   └── dashboards/
-├── docker-compose.yml      # Orchestration complète
+├── prometheus/            # Configuration Prometheus
+│   ├── prometheus.yml
+│   └── alerts.yml
+├── grafana/               # Configuration Grafana
+│   └── provisioning/
+│       ├── datasources/
+│       └── dashboards/
+├── docker-compose.yml     # Orchestration complète (8 services)
 └── README.md
 ```
 
