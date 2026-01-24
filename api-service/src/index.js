@@ -112,11 +112,6 @@ app.post('/api/urls', async (req, res) => {
     
     const data = await readUrls();
     
-    // Vérifier la limite de 10 URLs
-    if (data.urls.length >= 10) {
-      return res.status(400).json({ error: 'Limite de 10 URLs atteinte' });
-    }
-    
     // Générer un nouvel ID
     const newId = data.urls.length > 0 ? Math.max(...data.urls.map(u => u.id)) + 1 : 1;
     
@@ -197,9 +192,7 @@ app.get('/api/stats', async (req, res) => {
     res.json({
       total: data.urls.length,
       active: data.urls.filter(u => u.active).length,
-      inactive: data.urls.filter(u => !u.active).length,
-      maxUrls: 10,
-      remaining: 10 - data.urls.length
+      inactive: data.urls.filter(u => !u.active).length
     });
   } catch (error) {
     res.status(500).json({ error: 'Erreur lors de la récupération des statistiques' });
